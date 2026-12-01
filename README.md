@@ -5,8 +5,7 @@ A Homebrew tap for installing KDE Connect nightly builds on macOS.
 ## Installation
 
 ```bash
-brew tap imshuhao/kdeconnect
-brew install --cask kdeconnect
+brew install --cask imshuhao/kdeconnect/kdeconnect
 ```
 
 This will install the latest nightly build of KDE Connect for your architecture (arm64 or x86_64).

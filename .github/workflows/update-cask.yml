@@ -37,10 +37,10 @@ jobs:
           # so a publish skew between arches never stalls (or 404s) the other.
           bump_arm=""; bump_intel=""; changes=""
           if [ -n "$arm_latest" ] && [ "$arm_latest" != "$arm_current" ]; then
-            bump_arm="$arm_latest"; changes="arm64 $arm_current→$arm_latest"
+            bump_arm="$arm_latest"; changes="arm64 ${arm_current}→${arm_latest}"
           fi
           if [ -n "$intel_latest" ] && [ "$intel_latest" != "$intel_current" ]; then
-            bump_intel="$intel_latest"; changes="${changes:+$changes, }x86_64 $intel_current→$intel_latest"
+            bump_intel="$intel_latest"; changes="${changes:+$changes, }x86_64 ${intel_current}→${intel_latest}"
           fi
 
           if [ -z "$bump_arm" ] && [ -z "$bump_intel" ]; then
@@ -69,6 +69,7 @@ jobs:
           TAP="$(brew --repo)/Library/Taps/imshuhao/homebrew-kdeconnect"
           mkdir -p "$(dirname "$TAP")"
           cp -R "$GITHUB_WORKSPACE" "$TAP"
+          brew trust --cask imshuhao/kdeconnect/kdeconnect
 
           # Update only the arch(es) that changed. --write-only downloads each DMG,
           # computes its SHA-256, and rewrites the cask without any git action; a
