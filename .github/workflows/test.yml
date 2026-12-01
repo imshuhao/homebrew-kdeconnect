@@ -22,6 +22,7 @@ jobs:
         run: |
           mkdir -p "$(brew --repo)/Library/Taps/testuser"
           cp -r . "$(brew --repo)/Library/Taps/testuser/homebrew-kdeconnect"
+          brew trust --cask testuser/kdeconnect/kdeconnect
 
       - name: Test cask style
         run: |
@@ -49,11 +50,5 @@ jobs:
 
       - name: Test cask validation
         run: |
-          # Test that the cask can be loaded without errors
-          brew ruby -e "
-            require 'cask'
-            cask = Cask::CaskLoader.load('$(brew --repo)/Library/Taps/testuser/homebrew-kdeconnect/Casks/kdeconnect.rb')
-            puts '✅ Cask loaded successfully'
-            puts \"Version: #{cask.version}\"
-            puts \"URL: #{cask.url}\"
-          "
+          brew info --json=v2 --cask testuser/kdeconnect/kdeconnect |
+            jq -er '.casks[0] | select(.version and .url) | "\(.version) \(.url)"'
