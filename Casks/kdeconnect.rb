@@ -5,8 +5,8 @@ cask "kdeconnect" do
   # arch and the two can publish a few minutes apart, so a single shared
   # version would 404 for the lagging arch during that window.
   on_arm do
-    version "7042"
-    sha256 "b7062d095452fd0ef8bdc5b50912f644eab5f3c551db1a494562913ca3577034"
+    version "7051"
+    sha256 "1685ff94aae938b1a7a488c1eca8842bfa44a28d9df1bf085e0239db004f2234"
 
     url "https://cdn.kde.org/ci-builds/network/kdeconnect-kde/master/macos-arm64/kdeconnect-kde-master-#{version}-macos-clang-arm64.dmg"
   end
