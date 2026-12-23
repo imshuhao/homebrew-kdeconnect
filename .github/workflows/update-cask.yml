@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write  # for the failure report
 
 jobs:
   update-cask:
@@ -86,6 +87,22 @@ jobs:
           echo "--- Updated cask ---"
           grep -nE 'version "|sha256 "' "$GITHUB_WORKSPACE/Casks/kdeconnect.rb"
 
+      - name: Sync minimum macOS from the new DMGs
+        if: steps.check.outputs.update_needed == 'true'
+        env:
+          BUMP_ARM: ${{ steps.check.outputs.bump_arm }}
+          BUMP_INTEL: ${{ steps.check.outputs.bump_intel }}
+        run: |
+          # The tap copy already has the new versions, so this reuses the DMGs
+          # downloaded by the bump.
+          cask="imshuhao/kdeconnect/kdeconnect"
+          sync_arch() {
+            brew fetch --cask --arch="$1" "$cask"
+            .github/scripts/sync-min-macos.sh Casks/kdeconnect.rb "$1" "$(brew --cache --cask --arch="$1" "$cask")"
+          }
+          if [ -n "$BUMP_ARM" ]; then sync_arch arm; fi
+          if [ -n "$BUMP_INTEL" ]; then sync_arch intel; fi
+
       - name: Create Pull Request
         if: steps.check.outputs.update_needed == 'true'
         env:
@@ -114,3 +131,9 @@ jobs:
       - name: Skip if no update
         if: steps.check.outputs.update_needed == 'false'
         run: echo "No update needed, skipping PR creation."
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/report-failure.sh "The daily cask update failed."

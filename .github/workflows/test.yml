@@ -35,6 +35,16 @@ jobs:
           brew audit --quiet --online --arch=all --cask testuser/kdeconnect/kdeconnect
           brew install --dry-run --cask testuser/kdeconnect/kdeconnect
 
+      - name: Test minimum macOS sync
+        run: |
+          # The updater's sync must agree with the cask for both real DMGs.
+          cask="testuser/kdeconnect/kdeconnect"
+          for arch in arm intel; do
+            brew fetch --cask --arch="$arch" "$cask"
+            .github/scripts/sync-min-macos.sh Casks/kdeconnect.rb "$arch" "$(brew --cache --cask --arch="$arch" "$cask")"
+          done
+          git diff --exit-code Casks/kdeconnect.rb
+
       - name: Test livecheck
         run: |
           # Test that livecheck can find versions
@@ -54,3 +64,24 @@ jobs:
         run: |
           brew info --json=v2 --cask testuser/kdeconnect/kdeconnect |
             jq -er '.casks[0] | select(.version and .url) | "\(.version) \(.url)"'
+
+  # A failed update PR never merges, which would otherwise go unnoticed.
+  report:
+    needs: test
+    if: >-
+      failure() && startsWith(github.head_ref, 'update-kdeconnect-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Report failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          .github/scripts/report-failure.sh "The tests of update PR #$PR failed, so it won't be merged."

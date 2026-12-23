@@ -3,7 +3,8 @@ cask "kdeconnect" do
 
   # Each arch tracks its own build: KDE's CI retains only the latest DMG per
   # arch and the two can publish a few minutes apart, so a single shared
-  # version would 404 for the lagging arch during that window.
+  # version would 404 for the lagging arch during that window. The updater also
+  # syncs each arch's minimum macOS from its DMG.
   on_arm do
     version "7125"
     sha256 "c61a8d5fa3aa7de780a78b65e7907861cc79ca1785f10617c42289b20721a1b8"
@@ -18,7 +19,6 @@ cask "kdeconnect" do
 
     url "https://cdn.kde.org/ci-builds/network/kdeconnect-kde/master/macos-x86_64/kdeconnect-kde-master-#{version}-macos-clang-x86_64.dmg"
 
-    # Last built before KDE raised its deployment target from 13.3 to 14.
     depends_on macos: :ventura
   end
 
