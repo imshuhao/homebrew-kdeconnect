@@ -6,8 +6,8 @@ cask "kdeconnect" do
   # version would 404 for the lagging arch during that window. The updater also
   # syncs each arch's minimum macOS from its DMG.
   on_arm do
-    version "7127"
-    sha256 "78877b6167b844af7fa631529b0149d1fc7bfee9e13fc0dba2584cbe0c2506a5"
+    version "7144"
+    sha256 "49f32b2e602297a4ac9b8f9cb85e0a9fb29b076ec1d0e58933a79c50cc6f5b8c"
 
     url "https://cdn.kde.org/ci-builds/network/kdeconnect-kde/master/macos-arm64/kdeconnect-kde-master-#{version}-macos-clang-arm64.dmg"
 
